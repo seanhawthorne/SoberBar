@@ -15,7 +15,7 @@
     var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     return { day: days.indexOf(o.weekday), min: (+o.hour % 24) * 60 + (+o.minute) };
   }
-  function closeMin(day) { return day === 5 || day === 6 ? 1440 : 1320; }
+  function closeMin(day) { return day === 0 ? 1200 : (day === 5 || day === 6 ? 1380 : 1260); }
   function fmt(m) {
     m = Math.round(m) % 1440;
     var h = Math.floor(m / 60), mm = m % 60, ap = h >= 12 ? 'PM' : 'AM';
@@ -29,7 +29,7 @@
   d.querySelectorAll('[data-status]').forEach(function (el) {
     var txt;
     if (brunchNow) txt = 'Jazz brunch is on now · until 1pm';
-    else if (open) txt = 'Open now · until ' + (closeMin(g.day) === 1440 ? 'midnight' : '10pm');
+    else if (open) txt = 'Open now · until ' + (closeMin(g.day) / 60 - 12) + 'pm';
     else txt = 'Closed now · doors at 7am';
     el.querySelector('span').textContent = txt;
     el.classList.toggle('closed', !open);
@@ -52,7 +52,7 @@
   var hero = d.querySelector('.hero');
   if (hero) {
     var range = hero.querySelector('.scrub'), knobT = hero.querySelectorAll('.knob b'), knobS = hero.querySelectorAll('.knob small'), moment = hero.querySelector('.moment');
-    var moments = [[420, 'Espresso & free, fast WiFi'], [690, 'The kitchen’s on'], [1020, 'Porch lights on'], [1200, 'Cocktails after dark'], [1320, 'Fri & Sat, till midnight']];
+    var moments = [[420, 'Espresso & free, fast WiFi'], [690, 'The kitchen’s on'], [1020, 'Porch lights on'], [1200, 'Cocktails after dark'], [1320, 'Fri & Sat, till 11pm']];
     var nclip = hero.querySelector('.nclip'), nlay = nclip.firstElementChild, seamEl = hero.querySelector('.seam'), prog = hero.querySelector('.prog');
     var fade = window.matchMedia('(max-width: 760px)');
     var W = 0, G = 0, measure = function () { W = hero.clientWidth; G = parseFloat(getComputedStyle(hero.querySelector('.timeline')).left) || 0; };
