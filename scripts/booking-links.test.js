@@ -390,3 +390,26 @@ test('reservation structured data points at OpenTable and still accepts parties 
   assert.match(reservations, /rid=1563214&type=standard&theme=wide/);
   assert.match(reservations, /ot_campaign=site-widget/);
 });
+
+test('delivery links are in the nav, drawer, footer, and on the menu page', () => {
+  const doordash = 'https://www.doordash.com/store/sober-bar-saint-petersburg-25770982/';
+  const ubereats = 'https://www.ubereats.com/store/sober-bar-cafe-%26-kitchen/v7aaTr43XO2TLk6MkyQZtA';
+  const pages = walk(path.join(root, 'public')).filter((file) => file.endsWith('.html'));
+  const problems = [];
+  for (const file of pages) {
+    const text = fs.readFileSync(file, 'utf8');
+    if (!text.includes('class="nav"')) continue;
+    const name = path.basename(file);
+    for (const cta of ['nav-delivery', 'drawer-delivery']) {
+      if (!text.includes(`href="/menu.html#delivery" data-cta="${cta}"`)) problems.push(`${name} lacks ${cta}`);
+    }
+    if (!text.includes(`href="${doordash}" data-cta="footer-doordash"`)) problems.push(`${name} lacks footer DoorDash`);
+    if (!text.includes(`href="${ubereats}" data-cta="footer-ubereats"`)) problems.push(`${name} lacks footer Uber Eats`);
+  }
+  assert.deepStrictEqual(problems, []);
+
+  const menu = fs.readFileSync(path.join(root, 'public/menu.html'), 'utf8');
+  assert.match(menu, /<p id="delivery"[^>]*>Delivery or pickup:/);
+  assert.ok(menu.includes(`href="${doordash}" data-cta="menu-doordash"`));
+  assert.ok(menu.includes(`href="${ubereats}" data-cta="menu-ubereats"`));
+});

@@ -145,7 +145,12 @@
     drawer.inert = true;
     burger.addEventListener('click', function () { toggle(true); });
     drawer.querySelector('.close').addEventListener('click', function () { toggle(false); });
-    drawer.addEventListener('click', function (e) { if (e.target.closest('a')) { bg.forEach(function (el) { el.inert = false; }); d.body.classList.remove('locked'); } });
+    drawer.addEventListener('click', function (e) {
+      var a = e.target.closest('a');
+      if (!a) return;
+      if (a.hash && a.pathname === location.pathname) { toggle(false); return; }
+      bg.forEach(function (el) { el.inert = false; }); d.body.classList.remove('locked');
+    });
     d.addEventListener('keydown', function (e) {
       if (!drawer.classList.contains('open')) return;
       if (e.key === 'Escape') return toggle(false);

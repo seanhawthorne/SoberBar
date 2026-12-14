@@ -44,6 +44,13 @@
         link_text: label,
         cta_location: link.getAttribute('data-cta') || 'unspecified'
       });
+    } else if (/doordash\.com|ubereats\.com/i.test(href)) {
+      sendEvent('delivery_clicked', {
+        platform: /doordash\.com/i.test(href) ? 'doordash' : 'ubereats',
+        link_url: href,
+        link_text: label,
+        cta_location: link.getAttribute('data-cta') || 'unspecified'
+      });
     } else if (/shop\.sipsoberbar\.com/i.test(href)) {
       sendEvent('merch_clicked', { link_url: href, link_text: label });
     } else if (/maps\?cid=/i.test(href)) {
