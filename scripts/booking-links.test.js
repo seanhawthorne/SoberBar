@@ -413,3 +413,13 @@ test('delivery links are in the nav, drawer, footer, and on the menu page', () =
   assert.ok(menu.includes(`href="${doordash}" data-cta="menu-doordash"`));
   assert.ok(menu.includes(`href="${ubereats}" data-cta="menu-ubereats"`));
 });
+
+test('the /delivery landing page is just the two app links', () => {
+  const page = fs.readFileSync(path.join(root, 'public/delivery.html'), 'utf8');
+  assert.ok(page.includes('href="https://www.doordash.com/store/sober-bar-saint-petersburg-25770982/" data-cta="landing-doordash"'));
+  assert.ok(page.includes('href="https://www.ubereats.com/store/sober-bar-cafe-%26-kitchen/v7aaTr43XO2TLk6MkyQZtA" data-cta="landing-ubereats"'));
+  assert.ok(page.includes('<script src="/analytics.js" defer></script>'));
+  assert.match(page, /<meta name="robots" content="noindex">/);
+  const outbound = (page.match(/<a [^>]*href="https?:\/\/[^"]+"/g) || []).length;
+  assert.equal(outbound, 3, 'DoorDash, Uber Eats and the map link only');
+});
